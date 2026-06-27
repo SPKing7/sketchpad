@@ -6,9 +6,11 @@ interface OpacityInputProps {
 }
 
 const OpacityInput = ({ opacity, setOpacity }: OpacityInputProps) => {
+	// hardcoding the symbol value %
 	const displayOpacity = `${Math.round(opacity * 100)}%`;
 
-	const updateOpacity = (event: React.ChangeEvent<HTMLInputElement>) => {
+	// function name doesn't match
+	const handleOpacityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const nextOpacity = parseFloat(event.currentTarget.value) / 100;
 		if (Number.isNaN(nextOpacity)) return;
 		setOpacity(nextOpacity);
@@ -19,7 +21,7 @@ const OpacityInput = ({ opacity, setOpacity }: OpacityInputProps) => {
 			<Input
 				type="text"
 				value={displayOpacity}
-				onChange={updateOpacity}
+				onChange={handleOpacityChange}
 				onFocus={(event) => event.currentTarget.select()}
 			/>
 		</div>

@@ -3,6 +3,7 @@ import { shiftKeyPressed } from '$lib/stores/keyboardStateStore';
 import {
 	drawHighlight,
 	highlightItem,
+	refreshLayers,
 	selectedItemsStore,
 	selectionBoundsStore,
 	selectObject,
@@ -212,6 +213,7 @@ tool.onKeyDown = (event: paper.KeyEvent) => {
 		});
 		selectedItemsStore.set(new Set());
 		drawHighlight();
+		refreshLayers();
 	}
 };
 

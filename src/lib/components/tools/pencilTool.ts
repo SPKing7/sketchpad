@@ -1,4 +1,5 @@
 import paper, { Color, Path } from 'paper';
+import { setLayerName } from '$lib/stores/layerStateStore';
 
 let path: paper.Path;
 let isDrawing = false;
@@ -23,6 +24,9 @@ tool.onMouseMove = (event: paper.ToolEvent) => {
 
 tool.onMouseUp = () => {
 	isDrawing = false;
+	if (path) {
+		setLayerName(path, path.name);
+	}
 };
 
 export default tool;

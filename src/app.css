@@ -89,6 +89,99 @@ input {
 	gap: 24px;
 }
 
+.layers-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.layers-list-items {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.layers-empty {
+	color: #8f8f8f;
+	padding: 8px 0;
+}
+
+.layer-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: #2b2b2b;
+	color: white;
+}
+
+.layer-row:hover {
+	background: #303437;
+}
+
+.layer-row.selected {
+	border-color: #1d71ae;
+	background: #24384a;
+}
+
+.layer-row.dragging {
+	opacity: 0.6;
+}
+
+.layer-row.drop-above {
+	box-shadow: inset 0 2px 0 #1d71ae;
+}
+
+.layer-row.drop-below {
+	box-shadow: inset 0 -2px 0 #1d71ae;
+}
+
+.layer-row-main {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	text-align: left;
+}
+
+.layer-row-delete {
+	margin-right: 8px;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: #ff8f8f;
+	cursor: pointer;
+}
+
+.layer-row-delete:hover {
+	background: rgba(255, 143, 143, 0.12);
+}
+
+.layer-row-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: #1d71ae;
+	flex: 0 0 auto;
+}
+
+.layer-row-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .content {
 	display: flex;
 	flex-direction: column;

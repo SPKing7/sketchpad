@@ -5,11 +5,66 @@ import { makeBounds, makeCorners } from '$lib/util/selection';
 export const selectedItemsStore = writable(new Set<paper.Item>());
 export const selectionBoundsStore = writable<paper.Rectangle | undefined>(undefined);
 export const highlightedItemStore = writable<paper.Item | undefined>(undefined);
+export const layersVersionStore = writable(0);
 
 let highlight: paper.Group | null = null;
 
 // dict of old styles
 const oldStyles: Record<string, Partial<paper.Style>> = {};
+let nextComponentIndex = 0;
+
+const getDefaultComponentName = () => `Component ${nextComponentIndex++}`;
+
+export const refreshLayers = () => {
+	layersVersionStore.update((value) => value + 1);
+};
+
+export const getLayerItems = () => {
+	return paper.project?.activeLayer?.children.filter((item) => !item.data.internal).slice().reverse() ?? [];
+};
+
+export const moveLayerItem = (
+	item: paper.Item,
+	targetItem: paper.Item,
+	position: 'above' | 'below'
+) => {
+	if (item === targetItem) return;
+
+	if (position === 'above') {
+		item.insertAbove(targetItem);
+	} else {
+		item.insertBelow(targetItem);
+	}
+
+	refreshLayers();
+};
+
+export const setLayerName = (item: paper.Item, name: string) => {
+	const nextName = name.trim() || getDefaultComponentName();
+	item.name = nextName;
+	refreshLayers();
+	return nextName;
+};
+
+export const removeLayerItem = (item: paper.Item) => {
+	item.remove();
+	selectedItemsStore.set(
+		new Set([...selectedItems].filter((selectedItem) => selectedItem !== item))
+	);
+	if (highlightedItem === item) {
+		highlightedItemStore.set(undefined);
+	}
+	drawHighlight();
+	refreshLayers();
+};
+
+export const ensureLayerName = (item: paper.Item) => {
+	if (!item.name) {
+		item.name = getDefaultComponentName();
+		refreshLayers();
+	}
+	return item.name;
+};
 
 const drawSelectedItemsBorder = () => {
 	selectedItemsHighlight.forEach((item) => item.remove());

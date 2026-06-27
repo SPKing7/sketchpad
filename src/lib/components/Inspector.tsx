@@ -3,14 +3,24 @@ import paper from 'paper';
 import ColorInput from '$lib/components/common/ColorInput';
 import Input from '$lib/components/common/Input';
 import OpacityInput from '$lib/components/common/OpacityInput';
+import LayersList from '$lib/components/LayersList';
 import VisibilityToggle from '$lib/components/common/VisibilityToggle';
 import { useStoreValue } from '$lib/hooks/useStoreValue';
 import {
 	drawHighlight,
+	ensureLayerName,
+	setLayerName,
 	selectedItemsStore,
 	selectionBoundsStore
 } from '$lib/stores/layerStateStore';
-import { getFill, getStroke } from '$lib/util/properties';
+import {
+	getFill,
+	getFillOpacity,
+	getStroke,
+	getStrokeOpacity,
+	setFillOpacity as applyFillOpacity,
+	setStrokeOpacity as applyStrokeOpacity
+} from '$lib/util/properties';
 
 const Inspector = () => {
 	const bounds = useStoreValue(selectionBoundsStore);
@@ -22,25 +32,57 @@ const Inspector = () => {
 	const [strokeVisible, setStrokeVisible] = useState(true);
 	const [strokeColor, setStrokeColorState] = useState<Array<paper.Color | null>>([]);
 	const [strokeOpacity, setStrokeOpacity] = useState(1.0);
+	const [layerName, setLayerNameState] = useState('');
 
 	useEffect(() => {
 		const items = Array.from(selectedItems);
 		setFillColorState(getFill(items));
+		setFillOpacity(getFillOpacity(items));
 		setStrokeColorState(getStroke(items));
+		setStrokeOpacity(getStrokeOpacity(items));
+		if (items.length === 1) {
+			setLayerNameState(ensureLayerName(items[0]));
+		} else {
+			setLayerNameState('');
+		}
 	}, [selectedItems]);
 
 	const setFillColor = (color: paper.Color) => {
 		selectedItems.forEach((item) => {
-			item.fillColor = color;
+			const nextColor = new paper.Color(color);
+			nextColor.alpha = fillOpacity;
+			item.fillColor = nextColor;
 		});
 		setFillColorState(getFill(Array.from(selectedItems)));
 	};
 
 	const setStrokeColor = (color: paper.Color) => {
 		selectedItems.forEach((item) => {
-			item.strokeColor = color;
+			const nextColor = new paper.Color(color);
+			nextColor.alpha = strokeOpacity;
+			item.strokeColor = nextColor;
 		});
 		setStrokeColorState(getStroke(Array.from(selectedItems)));
+	};
+
+	const updateFillOpacity = (opacity: number) => {
+		applyFillOpacity(Array.from(selectedItems), opacity);
+		setFillOpacity(opacity);
+	};
+
+	const updateStrokeOpacity = (opacity: number) => {
+		applyStrokeOpacity(Array.from(selectedItems), opacity);
+		setStrokeOpacity(opacity);
+	};
+
+	const updateLayerName = (event: React.ChangeEvent<HTMLInputElement>) => {
+		setLayerNameState(event.currentTarget.value);
+	};
+
+	const commitLayerName = () => {
+		if (selectedItems.size !== 1) return;
+		const [item] = Array.from(selectedItems);
+		setLayerNameState(setLayerName(item, layerName));
 	};
 
 	const updateX = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -93,6 +135,24 @@ const Inspector = () => {
 	return (
 		<div className="inspector" onKeyDown={(event) => event.stopPropagation()}>
 			<div className="sections">
+				{bounds ? (
+					<div className="section">
+						<div className="title">Component</div>
+						<div className="content">
+							<Input
+								label="Name"
+								type="text"
+								className="w-full"
+								value={layerName}
+								onChange={updateLayerName}
+								onBlur={commitLayerName}
+								onKeyDown={handleKeyDown}
+							/>
+						</div>
+					</div>
+				) : (
+					<LayersList />
+				)}
 				{bounds ? (
 					<div className="section">
 						<div className="title">Transform</div>
@@ -151,7 +211,7 @@ const Inspector = () => {
 							<div className="flex min-w-0">
 								<ColorInput color={fillColor} setColor={setFillColor} />
 								<div className="input-divider" />
-								<OpacityInput opacity={fillOpacity} setOpacity={setFillOpacity} />
+								<OpacityInput opacity={fillOpacity} setOpacity={updateFillOpacity} />
 							</div>
 							<div className="ml-1 h-full">
 								<VisibilityToggle visible={fillVisible} setVisible={setFillVisible} />
@@ -166,7 +226,7 @@ const Inspector = () => {
 							<div className="flex min-w-0">
 								<ColorInput color={strokeColor} setColor={setStrokeColor} />
 								<div className="input-divider" />
-								<OpacityInput opacity={strokeOpacity} setOpacity={setStrokeOpacity} />
+								<OpacityInput opacity={strokeOpacity} setOpacity={updateStrokeOpacity} />
 							</div>
 							<div className="ml-1 h-full">
 								<VisibilityToggle visible={strokeVisible} setVisible={setStrokeVisible} />

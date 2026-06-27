@@ -1,5 +1,10 @@
 import { setCurrentTool } from '$lib/stores/globalStateStore';
-import { selectObject, unselectAll, unselectObject } from '$lib/stores/layerStateStore';
+import {
+	setLayerName,
+	selectObject,
+	unselectAll,
+	unselectObject
+} from '$lib/stores/layerStateStore';
 import paper, { Path } from 'paper';
 
 let path: paper.Path | undefined;
@@ -34,6 +39,7 @@ tool.onMouseMove = (event: paper.ToolEvent) => {
 tool.onMouseUp = () => {
 	isDrawing = false;
 	if (path) {
+		setLayerName(path, path.name);
 		selectObject(path);
 		setCurrentTool('select');
 	}
